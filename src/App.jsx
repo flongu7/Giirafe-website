@@ -349,7 +349,17 @@ function StoryVisual({ type }) {
   );
 }
 
-function FloatingNav({ page }) {
+function FloatingNav() {
+  const scrollToContact = (event) => {
+    event.preventDefault();
+    const contactSection = document.getElementById("contact");
+    if (!contactSection) return;
+
+    const y = contactSection.getBoundingClientRect().top + window.scrollY - 34;
+    window.history.replaceState(null, "", "#contact");
+    window.scrollTo({ top: y, behavior: "smooth" });
+  };
+
   return (
     <div className="floating-nav fixed bottom-3 left-1/2 z-40 flex w-[min(1340px,calc(100vw-1rem))] -translate-x-1/2 items-center justify-between gap-3 rounded-xl border border-white/22 bg-[linear-gradient(135deg,rgba(255,255,255,0.26),rgba(255,255,255,0.08))] px-3 py-2 text-white/88 shadow-[0_22px_70px_rgba(2,6,23,0.48)] backdrop-blur-2xl md:rounded-2xl md:px-5">
       <div className="flex items-center gap-2">
@@ -372,13 +382,7 @@ function FloatingNav({ page }) {
       </div>
 
       <nav className="flex items-center gap-2 md:gap-5 text-xs md:text-sm">
-        <a href="#/founders" className="floating-link">
-          Founders
-        </a>
-        <a href="#/team" className="floating-link">
-          Team
-        </a>
-        <a href="#/contact" className="floating-link">
+        <a href="#contact" className="floating-link" onClick={scrollToContact}>
           Contact
         </a>
         <a
@@ -537,27 +541,57 @@ function ContactPage() {
 }
 
 function App() {
-  const [page, setPage] = useState("home");
+  const [contactForm, setContactForm] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    businessType: "",
+    role: "",
+    location: "",
+    message: "",
+  });
+  const [contactErrors, setContactErrors] = useState({});
   const repeatedMarquee = [...marqueeItems, ...marqueeItems, ...marqueeItems];
+  const fieldBaseClass =
+    "w-full rounded-xl border bg-white/80 px-4 py-3 text-slate-800 outline-none shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition placeholder:text-slate-400 focus:bg-white focus:shadow-[0_0_0_4px_rgba(148,163,184,0.12)]";
 
-  useEffect(() => {
-    const syncRoute = () => {
-      const hash = window.location.hash;
-      if (hash.startsWith("#/founders")) {
-        setPage("founders");
-      } else if (hash.startsWith("#/team")) {
-        setPage("team");
-      } else if (hash.startsWith("#/contact")) {
-        setPage("contact");
-      } else {
-        setPage("home");
-      }
-    };
+  const handleContactChange = (event) => {
+    const { name, value } = event.target;
+    setContactForm((previous) => ({ ...previous, [name]: value }));
+    setContactErrors((previous) => ({ ...previous, [name]: "" }));
+  };
 
-    syncRoute();
-    window.addEventListener("hashchange", syncRoute);
-    return () => window.removeEventListener("hashchange", syncRoute);
-  }, []);
+  const validateContactForm = () => {
+    const nextErrors = {};
+
+    if (!contactForm.firstName.trim()) nextErrors.firstName = "First name is required.";
+    if (!contactForm.lastName.trim()) nextErrors.lastName = "Last name is required.";
+    if (!contactForm.email.trim()) {
+      nextErrors.email = "Email is required.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactForm.email.trim())) {
+      nextErrors.email = "Please enter a valid email.";
+    }
+
+    if (!contactForm.phone.trim()) {
+      nextErrors.phone = "Phone is required.";
+    } else if (!/^\+?[0-9\s().-]{8,}$/.test(contactForm.phone.trim())) {
+      nextErrors.phone = "Please enter a valid phone number.";
+    }
+
+    if (!contactForm.businessType) nextErrors.businessType = "Please select a business type.";
+    if (!contactForm.role) nextErrors.role = "Please select your role.";
+    if (!contactForm.location.trim()) nextErrors.location = "Location is required.";
+    if (!contactForm.message.trim()) nextErrors.message = "Message is required.";
+
+    setContactErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  };
+
+  const handleContactSubmit = (event) => {
+    event.preventDefault();
+    if (!validateContactForm()) return;
+  };
 
   return (
     <div className="relative min-h-screen overflow-x-clip text-slate-950">
@@ -565,14 +599,7 @@ function App() {
       <div className="grid-mask pointer-events-none fixed inset-0 -z-10 opacity-18" />
       <TopCenteredLogo />
 
-      {page === "founders" ? (
-        <FoundersPage />
-      ) : page === "team" ? (
-        <TeamPage />
-      ) : page === "contact" ? (
-        <ContactPage />
-      ) : (
-        <main id="top" className="mx-auto w-[min(1280px,calc(100vw-1.5rem))] px-1 pb-28 pt-10 md:px-2">
+      <main id="top" className="mx-auto w-[min(1280px,calc(100vw-1.5rem))] px-1 pb-28 pt-10 md:px-2">
         <section className="px-4 pt-6 pb-10 md:px-6 md:pt-9 md:pb-12 xl:pt-11">
           <div className="reveal mx-auto max-w-6xl text-center">
             <h1 className="text-[3.85rem] leading-[0.94] font-semibold tracking-[-0.09em] md:text-[5rem] xl:text-[5.45rem]">
@@ -727,7 +754,7 @@ function App() {
         </section>
 
         <section id="contact" className="scroll-mt-28 px-4 py-12 md:px-6 md:py-14">
-          <div className="glass-card reveal rounded-[2rem] border border-white/80 bg-white/[0.86] px-6 py-7 md:px-8 md:py-8">
+          <div className="glass-card reveal rounded-[2rem] border border-white/75 bg-[linear-gradient(155deg,rgba(255,255,255,0.78),rgba(255,255,255,0.58))] px-6 py-7 shadow-[0_25px_65px_rgba(15,23,42,0.08)] backdrop-blur-xl md:px-8 md:py-8">
             <div className="relative z-10">
               <span className="eyebrow-pill">Contact</span>
               <h2 className="heading-font mt-4 text-center text-3xl leading-[0.98] tracking-[-0.05em] text-slate-950 md:text-5xl">
@@ -737,37 +764,105 @@ function App() {
                 Share your business profile and we will get back to you with the best Giirafe setup for your team.
               </p>
 
-              <form className="mt-12 grid gap-3 md:grid-cols-2">
+              <form onSubmit={handleContactSubmit} className="mx-auto mt-12 max-w-5xl grid gap-4 md:grid-cols-2" noValidate>
                 <div>
-                  <label className="mb-1 block text-sm text-slate-600" htmlFor="home-last-name">
-                    Nom
-                  </label>
-                  <input
-                    id="home-last-name"
-                    type="text"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-slate-400"
-                    placeholder="Dupont"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-sm text-slate-600" htmlFor="home-first-name">
-                    Prénom
+                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-first-name">
+                    First name
                   </label>
                   <input
                     id="home-first-name"
+                    name="firstName"
                     type="text"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-slate-400"
+                    value={contactForm.firstName}
+                    onChange={handleContactChange}
+                    className={`${fieldBaseClass} ${
+                      contactErrors.firstName
+                        ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
+                        : "border-white/80 focus:border-slate-300"
+                    }`}
                     placeholder="Jean"
                   />
+                  {contactErrors.firstName ? (
+                    <p className="mt-1 text-xs text-red-500">{contactErrors.firstName}</p>
+                  ) : null}
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm text-slate-600" htmlFor="home-business-type">
+                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-last-name">
+                    Last name
+                  </label>
+                  <input
+                    id="home-last-name"
+                    name="lastName"
+                    type="text"
+                    value={contactForm.lastName}
+                    onChange={handleContactChange}
+                    className={`${fieldBaseClass} ${
+                      contactErrors.lastName
+                        ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
+                        : "border-white/80 focus:border-slate-300"
+                    }`}
+                    placeholder="Dupont"
+                  />
+                  {contactErrors.lastName ? (
+                    <p className="mt-1 text-xs text-red-500">{contactErrors.lastName}</p>
+                  ) : null}
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-email">
+                    Email
+                  </label>
+                  <input
+                    id="home-email"
+                    name="email"
+                    type="email"
+                    value={contactForm.email}
+                    onChange={handleContactChange}
+                    className={`${fieldBaseClass} ${
+                      contactErrors.email
+                        ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
+                        : "border-white/80 focus:border-slate-300"
+                    }`}
+                    placeholder="you@restaurant.com"
+                  />
+                  {contactErrors.email ? (
+                    <p className="mt-1 text-xs text-red-500">{contactErrors.email}</p>
+                  ) : null}
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-phone">
+                    Phone
+                  </label>
+                  <input
+                    id="home-phone"
+                    name="phone"
+                    type="tel"
+                    value={contactForm.phone}
+                    onChange={handleContactChange}
+                    className={`${fieldBaseClass} ${
+                      contactErrors.phone
+                        ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
+                        : "border-white/80 focus:border-slate-300"
+                    }`}
+                    placeholder="+33 6 12 34 56 78"
+                  />
+                  {contactErrors.phone ? (
+                    <p className="mt-1 text-xs text-red-500">{contactErrors.phone}</p>
+                  ) : null}
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-business-type">
                     Type of business
                   </label>
                   <select
                     id="home-business-type"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-700 outline-none transition focus:border-slate-400"
-                    defaultValue=""
+                    name="businessType"
+                    value={contactForm.businessType}
+                    onChange={handleContactChange}
+                    className={`${fieldBaseClass} ${
+                      contactErrors.businessType
+                        ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
+                        : "border-white/80 focus:border-slate-300"
+                    } text-slate-700`}
                   >
                     <option value="" disabled>
                       Select type
@@ -779,15 +874,24 @@ function App() {
                     <option>Hotel Restaurant</option>
                     <option>Other</option>
                   </select>
+                  {contactErrors.businessType ? (
+                    <p className="mt-1 text-xs text-red-500">{contactErrors.businessType}</p>
+                  ) : null}
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm text-slate-600" htmlFor="home-role">
+                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-role">
                     Role
                   </label>
                   <select
                     id="home-role"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-700 outline-none transition focus:border-slate-400"
-                    defaultValue=""
+                    name="role"
+                    value={contactForm.role}
+                    onChange={handleContactChange}
+                    className={`${fieldBaseClass} ${
+                      contactErrors.role
+                        ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
+                        : "border-white/80 focus:border-slate-300"
+                    } text-slate-700`}
                   >
                     <option value="" disabled>
                       Select role
@@ -796,31 +900,97 @@ function App() {
                     <option>C-level</option>
                     <option>Manager</option>
                   </select>
+                  {contactErrors.role ? (
+                    <p className="mt-1 text-xs text-red-500">{contactErrors.role}</p>
+                  ) : null}
                 </div>
                 <div className="md:col-span-2">
-                  <label className="mb-1 block text-sm text-slate-600" htmlFor="home-location">
+                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-location">
                     Location
                   </label>
                   <input
                     id="home-location"
+                    name="location"
                     type="text"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-slate-400"
+                    list="france-cities"
+                    value={contactForm.location}
+                    onChange={handleContactChange}
+                    className={`${fieldBaseClass} ${
+                      contactErrors.location
+                        ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
+                        : "border-white/80 focus:border-slate-300"
+                    }`}
                     placeholder="Paris, France"
                   />
+                  {contactErrors.location ? (
+                    <p className="mt-1 text-xs text-red-500">{contactErrors.location}</p>
+                  ) : null}
+                  <datalist id="france-cities">
+                    <option value="Paris" />
+                    <option value="Marseille" />
+                    <option value="Lyon" />
+                    <option value="Toulouse" />
+                    <option value="Nice" />
+                    <option value="Nantes" />
+                    <option value="Montpellier" />
+                    <option value="Strasbourg" />
+                    <option value="Bordeaux" />
+                    <option value="Lille" />
+                    <option value="Rennes" />
+                    <option value="Reims" />
+                    <option value="Le Havre" />
+                    <option value="Saint-Etienne" />
+                    <option value="Toulon" />
+                    <option value="Grenoble" />
+                    <option value="Dijon" />
+                    <option value="Angers" />
+                    <option value="Nimes" />
+                    <option value="Villeurbanne" />
+                    <option value="Clermont-Ferrand" />
+                    <option value="Le Mans" />
+                    <option value="Aix-en-Provence" />
+                    <option value="Brest" />
+                    <option value="Tours" />
+                    <option value="Amiens" />
+                    <option value="Limoges" />
+                    <option value="Annecy" />
+                    <option value="Perpignan" />
+                    <option value="Metz" />
+                    <option value="Besancon" />
+                    <option value="Orleans" />
+                    <option value="Mulhouse" />
+                    <option value="Rouen" />
+                    <option value="Caen" />
+                    <option value="Nancy" />
+                    <option value="Argenteuil" />
+                    <option value="Montreuil" />
+                    <option value="Avignon" />
+                    <option value="Poitiers" />
+                  </datalist>
                 </div>
                 <div className="md:col-span-2">
-                  <label className="mb-1 block text-sm text-slate-600" htmlFor="home-message">
+                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-message">
                     Message
                   </label>
                   <textarea
                     id="home-message"
+                    name="message"
                     rows={5}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-slate-400"
+                    value={contactForm.message}
+                    onChange={handleContactChange}
+                    className={`${fieldBaseClass} ${
+                      contactErrors.message
+                        ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
+                        : "border-white/80 focus:border-slate-300"
+                    }`}
                     placeholder="Tell us about your restaurant, your current setup, and your priorities."
                   />
+                  {contactErrors.message ? (
+                    <p className="mt-1 text-xs text-red-500">{contactErrors.message}</p>
+                  ) : null}
                 </div>
-                <div className="md:col-span-2">
-                  <button type="button" className="giirafe-solid-button px-6 py-3 text-sm font-semibold">
+                <div className="md:col-span-2 pt-1">
+                  <button type="submit" className="giirafe-solid-button px-7 py-3 text-sm font-semibold">
                     Send message
                   </button>
                 </div>
@@ -828,10 +998,9 @@ function App() {
             </div>
           </div>
         </section>
-        </main>
-      )}
+      </main>
 
-      <FloatingNav page={page} />
+      <FloatingNav />
     </div>
   );
 }
