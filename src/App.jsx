@@ -382,7 +382,7 @@ function FloatingNav({ page }) {
           Contact
         </a>
         <a
-          href="https://giirafe-production-front.netlify.app/login"
+          href="https://app.giirafe.com"
           className="floating-login"
         >
           Login
