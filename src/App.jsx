@@ -95,6 +95,19 @@ const sectionIcons = [
 
 const busts = ["Athena", "Apollo", "Artemis"];
 
+const phoneCountries = [
+  { code: "FR", name: "France", flag: "🇫🇷", dialCode: "+33", placeholder: "6 12 34 56 78" },
+  { code: "BE", name: "Belgium", flag: "🇧🇪", dialCode: "+32", placeholder: "470 12 34 56" },
+  { code: "CH", name: "Switzerland", flag: "🇨🇭", dialCode: "+41", placeholder: "78 123 45 67" },
+  { code: "ES", name: "Spain", flag: "🇪🇸", dialCode: "+34", placeholder: "612 34 56 78" },
+  { code: "IT", name: "Italy", flag: "🇮🇹", dialCode: "+39", placeholder: "312 345 6789" },
+  { code: "PT", name: "Portugal", flag: "🇵🇹", dialCode: "+351", placeholder: "912 345 678" },
+  { code: "GB", name: "United Kingdom", flag: "🇬🇧", dialCode: "+44", placeholder: "7700 900123" },
+  { code: "US", name: "United States", flag: "🇺🇸", dialCode: "+1", placeholder: "(201) 555-0123" },
+];
+
+const defaultPhoneCountry = phoneCountries[0];
+
 function SectionHeader({ eyebrow, title, copy }) {
   return (
     <div className="reveal mx-auto max-w-3xl text-center">
@@ -545,6 +558,7 @@ function App() {
     firstName: "",
     lastName: "",
     email: "",
+    phoneCountry: defaultPhoneCountry.code,
     phone: "",
     businessType: "",
     role: "",
@@ -555,11 +569,17 @@ function App() {
   const repeatedMarquee = [...marqueeItems, ...marqueeItems, ...marqueeItems];
   const fieldBaseClass =
     "w-full rounded-xl border bg-white/80 px-4 py-3 text-slate-800 outline-none shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition placeholder:text-slate-400 focus:bg-white focus:shadow-[0_0_0_4px_rgba(148,163,184,0.12)]";
+  const selectedPhoneCountry =
+    phoneCountries.find((country) => country.code === contactForm.phoneCountry) ?? defaultPhoneCountry;
 
   const handleContactChange = (event) => {
     const { name, value } = event.target;
     setContactForm((previous) => ({ ...previous, [name]: value }));
-    setContactErrors((previous) => ({ ...previous, [name]: "" }));
+    setContactErrors((previous) => ({
+      ...previous,
+      [name]: "",
+      ...(name === "phoneCountry" ? { phone: "" } : {}),
+    }));
   };
 
   const validateContactForm = () => {
@@ -573,9 +593,11 @@ function App() {
       nextErrors.email = "Please enter a valid email.";
     }
 
+    const phoneDigits = contactForm.phone.replace(/\D/g, "");
+
     if (!contactForm.phone.trim()) {
       nextErrors.phone = "Phone is required.";
-    } else if (!/^\+?[0-9\s().-]{8,}$/.test(contactForm.phone.trim())) {
+    } else if (phoneDigits.length < 8) {
       nextErrors.phone = "Please enter a valid phone number.";
     }
 
@@ -832,19 +854,55 @@ function App() {
                   <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-phone">
                     Phone
                   </label>
-                  <input
-                    id="home-phone"
-                    name="phone"
-                    type="tel"
-                    value={contactForm.phone}
-                    onChange={handleContactChange}
-                    className={`${fieldBaseClass} ${
+                  <div
+                    className={`flex overflow-hidden rounded-xl border bg-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition focus-within:bg-white ${
                       contactErrors.phone
-                        ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
-                        : "border-white/80 focus:border-slate-300"
+                        ? "border-red-400 focus-within:border-red-400 focus-within:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
+                        : "border-white/80 focus-within:border-slate-300 focus-within:shadow-[0_0_0_4px_rgba(148,163,184,0.12)]"
                     }`}
-                    placeholder="+33 6 12 34 56 78"
-                  />
+                  >
+                    <div className="relative min-w-[10.75rem] border-r border-slate-200/80 bg-white/55">
+                      <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base" aria-hidden="true">
+                        {selectedPhoneCountry.flag}
+                      </span>
+                      <select
+                        id="home-phone-country"
+                        name="phoneCountry"
+                        value={contactForm.phoneCountry}
+                        onChange={handleContactChange}
+                        aria-label="Phone country"
+                        className="h-full w-full appearance-none bg-transparent py-3 pr-10 pl-10 text-sm font-medium text-slate-700 outline-none"
+                      >
+                        {phoneCountries.map((country) => (
+                          <option key={country.code} value={country.code}>
+                            {country.name}
+                          </option>
+                        ))}
+                      </select>
+                      <span
+                        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-slate-400"
+                        aria-hidden="true"
+                      >
+                        ▼
+                      </span>
+                    </div>
+                    <div className="flex min-w-0 flex-1 items-center gap-3 px-4">
+                      <span className="shrink-0 text-sm font-semibold text-slate-500">
+                        {selectedPhoneCountry.dialCode}
+                      </span>
+                      <input
+                        id="home-phone"
+                        name="phone"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel-national"
+                        value={contactForm.phone}
+                        onChange={handleContactChange}
+                        className="min-w-0 flex-1 bg-transparent py-3 text-slate-800 outline-none placeholder:text-slate-400"
+                        placeholder={selectedPhoneCountry.placeholder}
+                      />
+                    </div>
+                  </div>
                   {contactErrors.phone ? (
                     <p className="mt-1 text-xs text-red-500">{contactErrors.phone}</p>
                   ) : null}
