@@ -541,6 +541,24 @@ a {
   filter: brightness(1.04);
 }
 
+.login-orb {
+  border: 1px solid #f05953;
+  background: linear-gradient(180deg, #ff6e65 0%, #f05953 100%);
+  color: #fff8f8;
+  box-shadow:
+    0 26px 60px rgba(240, 89, 83, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition:
+    transform 220ms ease,
+    filter 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.login-orb:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+
 .founders-page {
   background: #030508;
   border-radius: 2rem;

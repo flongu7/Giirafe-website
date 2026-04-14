@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const marqueeItems = [
   "Personnel",
@@ -107,6 +107,8 @@ const phoneCountries = [
 ];
 
 const defaultPhoneCountry = phoneCountries[0];
+const navLinks = sectionIcons.map(({ id, label }) => ({ id, label }));
+const loginHref = "https://app.giirafe.com";
 
 function SectionHeader({ eyebrow, title, copy }) {
   return (
@@ -143,6 +145,25 @@ function DemoButton({ href = "#contact", className = "" }) {
       </span>
       <span>Book a demo</span>
     </a>
+  );
+}
+
+function SelectChevron({ className = "" }) {
+  return (
+    <span
+      className={`pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-slate-400 ${className}`.trim()}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 12 12" fill="none" className="h-3.5 w-3.5">
+        <path
+          d="M3 4.5L6 7.5L9 4.5"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
   );
 }
 
@@ -374,7 +395,7 @@ function FloatingNav() {
   };
 
   return (
-    <div className="floating-nav fixed bottom-3 left-1/2 z-40 flex w-[min(1340px,calc(100vw-1rem))] -translate-x-1/2 items-center justify-between gap-3 rounded-xl border border-white/22 bg-[linear-gradient(135deg,rgba(255,255,255,0.26),rgba(255,255,255,0.08))] px-3 py-2 text-white/88 shadow-[0_22px_70px_rgba(2,6,23,0.48)] backdrop-blur-2xl md:rounded-2xl md:px-5">
+    <div className="floating-nav fixed bottom-3 left-1/2 z-40 hidden w-[min(1340px,calc(100vw-1rem))] -translate-x-1/2 items-center justify-between gap-3 rounded-xl border border-white/22 bg-[linear-gradient(135deg,rgba(255,255,255,0.26),rgba(255,255,255,0.08))] px-3 py-2 text-white/88 shadow-[0_22px_70px_rgba(2,6,23,0.48)] backdrop-blur-2xl md:flex md:rounded-2xl md:px-5">
       <div className="flex items-center gap-2">
         {sectionIcons.map((item) => (
           <div key={item.id} className="floating-nav-item">
@@ -399,19 +420,117 @@ function FloatingNav() {
           Contact
         </a>
         <a
-          href="https://app.giirafe.com"
+          href={loginHref}
           className="floating-login"
         >
-          Login
+          Start
         </a>
       </nav>
     </div>
   );
 }
 
+function MobileHeader({ isMenuOpen, onClose, onToggle }) {
+  return (
+    <>
+      <div
+        className="fixed inset-x-0 top-0 z-50 md:hidden"
+        style={{ paddingTop: "max(0.85rem, env(safe-area-inset-top))" }}
+      >
+        <div className="relative mx-auto flex w-full max-w-[1280px] items-center justify-center px-4">
+          <a href="#top" onClick={onClose} className="relative z-10 inline-flex items-center">
+            <div className="giirafe-brand-link giirafe-brand-link--static">
+              <img
+                src="/Giirafe%20full.png"
+                alt="Giirafe"
+                className="giirafe-brand-logo h-8 w-auto object-contain"
+                loading="eager"
+              />
+            </div>
+          </a>
+
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-navigation"
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            className={`absolute top-1/2 right-4 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center transition duration-300 ${
+              isMenuOpen ? "text-white" : "text-slate-950"
+            }`}
+          >
+            <span
+              className={`absolute h-[1.5px] w-5 rounded-full bg-current transition duration-300 ${
+                isMenuOpen ? "rotate-45" : "-translate-y-[6px]"
+              }`}
+            />
+            <span
+              className={`absolute h-[1.5px] w-5 rounded-full bg-current transition duration-300 ${
+                isMenuOpen ? "opacity-0" : "opacity-100"
+              }`}
+            />
+            <span
+              className={`absolute h-[1.5px] w-5 rounded-full bg-current transition duration-300 ${
+                isMenuOpen ? "-rotate-45" : "translate-y-[6px]"
+              }`}
+            />
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="mobile-navigation"
+        className={`fixed inset-0 z-40 md:hidden transition duration-300 ${
+          isMenuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      >
+        <div className="absolute inset-0 bg-[#050704]/96" />
+        <div className="relative flex min-h-full flex-col px-8 pb-10 pt-28 text-white">
+          <nav className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+            {navLinks.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={onClose}
+                className="text-[clamp(2.35rem,11vw,4.1rem)] leading-none font-light tracking-[-0.07em] text-white/92 transition duration-200 hover:text-white"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex justify-center">
+            <a
+              href={loginHref}
+              onClick={onClose}
+              className="login-orb flex h-[10.5rem] w-[10.5rem] items-center justify-center rounded-full text-[1.9rem] font-medium tracking-[-0.05em]"
+            >
+              Start
+            </a>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function MobileFloatingLogin({ hidden }) {
+  return (
+    <a
+      href={loginHref}
+      className={`login-orb fixed right-4 z-40 flex h-[5.6rem] w-[5.6rem] items-center justify-center rounded-full text-base font-semibold tracking-[-0.03em] transition-all duration-300 md:hidden ${
+        hidden ? "pointer-events-none translate-y-5 opacity-0" : "opacity-100"
+      }`}
+      style={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }}
+    >
+      Start
+    </a>
+  );
+}
+
 function TopCenteredLogo() {
   return (
-    <div className="mx-auto flex justify-center pt-5">
+    <div className="mx-auto hidden justify-center pt-5 md:flex">
       <div className="giirafe-brand-link giirafe-brand-link--static">
         <img
           src="/Giirafe%20full.png"
@@ -554,6 +673,8 @@ function ContactPage() {
 }
 
 function App() {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isBottomLoginVisible, setIsBottomLoginVisible] = useState(false);
   const [contactForm, setContactForm] = useState({
     firstName: "",
     lastName: "",
@@ -568,9 +689,50 @@ function App() {
   const [contactErrors, setContactErrors] = useState({});
   const repeatedMarquee = [...marqueeItems, ...marqueeItems, ...marqueeItems];
   const fieldBaseClass =
-    "w-full rounded-xl border bg-white/80 px-4 py-3 text-slate-800 outline-none shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition placeholder:text-slate-400 focus:bg-white focus:shadow-[0_0_0_4px_rgba(148,163,184,0.12)]";
+    "w-full min-h-[3.35rem] rounded-[1.15rem] border bg-white/90 px-4 py-3.5 text-[15px] leading-6 text-slate-800 outline-none shadow-[inset_0_1px_0_rgba(255,255,255,0.74),0_10px_30px_rgba(15,23,42,0.02)] transition placeholder:text-slate-400 focus:bg-white focus:shadow-[0_0_0_4px_rgba(148,163,184,0.12)] md:rounded-xl md:py-3";
+  const fieldLabelClass =
+    "mb-2 block text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400 md:mb-1.5 md:text-xs md:tracking-[0.16em] md:text-slate-500";
   const selectedPhoneCountry =
     phoneCountries.find((country) => country.code === contactForm.phoneCountry) ?? defaultPhoneCountry;
+  const mobileBottomLoginRef = useRef(null);
+  const getFieldStateClass = (hasError) =>
+    hasError
+      ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
+      : "border-white/85 focus:border-slate-300";
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768) setIsMobileMenuOpen(false);
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    }
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isMobileMenuOpen]);
+
+  useEffect(() => {
+    const node = mobileBottomLoginRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsBottomLoginVisible(entry.isIntersecting),
+      { threshold: 0.32 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   const handleContactChange = (event) => {
     const { name, value } = event.target;
@@ -619,9 +781,17 @@ function App() {
     <div className="relative min-h-screen overflow-x-clip text-slate-950">
       <div className="pointer-events-none fixed inset-0 -z-20 bg-[radial-gradient(circle_at_top_left,rgba(240,227,206,0.24),transparent_34%),radial-gradient(circle_at_top_right,rgba(255,250,244,0.8),transparent_48%),radial-gradient(circle_at_center,rgba(255,250,244,0.62),transparent_58%),radial-gradient(circle_at_bottom,rgba(246,236,220,0.26),transparent_44%),linear-gradient(180deg,#fffefb_0%,#fdfaf5_46%,#faf4ec_100%)]" />
       <div className="grid-mask pointer-events-none fixed inset-0 -z-10 opacity-18" />
+      <MobileHeader
+        isMenuOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
+        onToggle={() => setIsMobileMenuOpen((previous) => !previous)}
+      />
       <TopCenteredLogo />
 
-      <main id="top" className="mx-auto w-[min(1280px,calc(100vw-1.5rem))] px-1 pb-28 pt-10 md:px-2">
+      <main
+        id="top"
+        className="mx-auto w-[min(1280px,calc(100vw-1.5rem))] scroll-mt-24 px-1 pb-24 pt-20 md:px-2 md:pb-28 md:pt-10"
+      >
         <section className="px-4 pt-6 pb-10 md:px-6 md:pt-9 md:pb-12 xl:pt-11">
           <div className="reveal mx-auto max-w-6xl text-center">
             <h1 className="text-[3.85rem] leading-[0.94] font-semibold tracking-[-0.09em] md:text-[5rem] xl:text-[5.45rem]">
@@ -775,33 +945,37 @@ function App() {
           </div>
         </section>
 
-        <section id="contact" className="scroll-mt-28 px-4 py-12 md:px-6 md:py-14">
-          <div className="glass-card reveal rounded-[2rem] border border-white/75 bg-[linear-gradient(155deg,rgba(255,255,255,0.78),rgba(255,255,255,0.58))] px-6 py-7 shadow-[0_25px_65px_rgba(15,23,42,0.08)] backdrop-blur-xl md:px-8 md:py-8">
+        <section id="contact" className="scroll-mt-24 px-3 py-10 md:scroll-mt-28 md:px-6 md:py-14">
+          <div className="glass-card reveal relative overflow-hidden rounded-[1.75rem] border border-white/80 bg-[linear-gradient(155deg,rgba(255,255,255,0.82),rgba(255,255,255,0.62))] px-4 py-6 shadow-[0_25px_65px_rgba(15,23,42,0.08)] backdrop-blur-xl sm:px-5 sm:py-7 md:rounded-[2rem] md:px-8 md:py-8">
+            <div className="pointer-events-none absolute inset-x-6 top-0 h-24 bg-[radial-gradient(circle_at_top,rgba(255,248,238,0.88),transparent_72%)]" />
             <div className="relative z-10">
-              <span className="eyebrow-pill">Contact</span>
-              <h2 className="heading-font mt-4 text-center text-3xl leading-[0.98] tracking-[-0.05em] text-slate-950 md:text-5xl">
-                Tell us more about your restaurant
-              </h2>
-              <p className="mt-3 text-center text-[15px] leading-6 text-slate-600 md:text-base md:whitespace-nowrap">
-                Share your business profile and we will get back to you with the best Giirafe setup for your team.
-              </p>
+              <div className="mx-auto max-w-2xl text-center">
+                <span className="eyebrow-pill">Contact</span>
+                <h2 className="heading-font mx-auto mt-4 max-w-[13ch] text-[2.2rem] leading-[0.92] tracking-[-0.06em] text-slate-950 md:text-5xl">
+                  Tell us more about your restaurant
+                </h2>
+                <p className="mx-auto mt-3 max-w-md text-[15px] leading-6 text-slate-600 md:text-base">
+                  Share your business profile and we will get back to you with the best Giirafe setup for your team.
+                </p>
+              </div>
 
-              <form onSubmit={handleContactSubmit} className="mx-auto mt-12 max-w-5xl grid gap-4 md:grid-cols-2" noValidate>
+              <form
+                onSubmit={handleContactSubmit}
+                className="mx-auto mt-8 grid max-w-5xl gap-x-4 gap-y-5 md:mt-12 md:grid-cols-2 md:gap-y-4"
+                noValidate
+              >
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-first-name">
+                  <label className={fieldLabelClass} htmlFor="home-first-name">
                     First name
                   </label>
                   <input
                     id="home-first-name"
                     name="firstName"
                     type="text"
+                    autoComplete="given-name"
                     value={contactForm.firstName}
                     onChange={handleContactChange}
-                    className={`${fieldBaseClass} ${
-                      contactErrors.firstName
-                        ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
-                        : "border-white/80 focus:border-slate-300"
-                    }`}
+                    className={`${fieldBaseClass} ${getFieldStateClass(contactErrors.firstName)}`}
                     placeholder="Jean"
                   />
                   {contactErrors.firstName ? (
@@ -809,20 +983,17 @@ function App() {
                   ) : null}
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-last-name">
+                  <label className={fieldLabelClass} htmlFor="home-last-name">
                     Last name
                   </label>
                   <input
                     id="home-last-name"
                     name="lastName"
                     type="text"
+                    autoComplete="family-name"
                     value={contactForm.lastName}
                     onChange={handleContactChange}
-                    className={`${fieldBaseClass} ${
-                      contactErrors.lastName
-                        ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
-                        : "border-white/80 focus:border-slate-300"
-                    }`}
+                    className={`${fieldBaseClass} ${getFieldStateClass(contactErrors.lastName)}`}
                     placeholder="Dupont"
                   />
                   {contactErrors.lastName ? (
@@ -830,20 +1001,17 @@ function App() {
                   ) : null}
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-email">
+                  <label className={fieldLabelClass} htmlFor="home-email">
                     Email
                   </label>
                   <input
                     id="home-email"
                     name="email"
                     type="email"
+                    autoComplete="email"
                     value={contactForm.email}
                     onChange={handleContactChange}
-                    className={`${fieldBaseClass} ${
-                      contactErrors.email
-                        ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
-                        : "border-white/80 focus:border-slate-300"
-                    }`}
+                    className={`${fieldBaseClass} ${getFieldStateClass(contactErrors.email)}`}
                     placeholder="you@restaurant.com"
                   />
                   {contactErrors.email ? (
@@ -851,17 +1019,17 @@ function App() {
                   ) : null}
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-phone">
+                  <label className={fieldLabelClass} htmlFor="home-phone">
                     Phone
                   </label>
                   <div
-                    className={`flex overflow-hidden rounded-xl border bg-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition focus-within:bg-white ${
+                    className={`flex flex-col overflow-hidden rounded-[1.15rem] border bg-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.74),0_10px_30px_rgba(15,23,42,0.02)] transition focus-within:bg-white sm:flex-row md:rounded-xl ${
                       contactErrors.phone
                         ? "border-red-400 focus-within:border-red-400 focus-within:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
-                        : "border-white/80 focus-within:border-slate-300 focus-within:shadow-[0_0_0_4px_rgba(148,163,184,0.12)]"
+                        : "border-white/85 focus-within:border-slate-300 focus-within:shadow-[0_0_0_4px_rgba(148,163,184,0.12)]"
                     }`}
                   >
-                    <div className="relative min-w-[10.75rem] border-r border-slate-200/80 bg-white/55">
+                    <div className="relative min-h-[3.35rem] border-b border-slate-200/80 bg-white/65 sm:min-w-[11rem] sm:border-r sm:border-b-0">
                       <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-base" aria-hidden="true">
                         {selectedPhoneCountry.flag}
                       </span>
@@ -871,7 +1039,7 @@ function App() {
                         value={contactForm.phoneCountry}
                         onChange={handleContactChange}
                         aria-label="Phone country"
-                        className="h-full w-full appearance-none bg-transparent py-3 pr-10 pl-10 text-sm font-medium text-slate-700 outline-none"
+                        className="h-full w-full appearance-none bg-transparent py-3.5 pr-11 pl-10 text-[15px] font-medium text-slate-700 outline-none md:text-sm"
                       >
                         {phoneCountries.map((country) => (
                           <option key={country.code} value={country.code}>
@@ -879,15 +1047,10 @@ function App() {
                           </option>
                         ))}
                       </select>
-                      <span
-                        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-slate-400"
-                        aria-hidden="true"
-                      >
-                        ▼
-                      </span>
+                      <SelectChevron className="right-3" />
                     </div>
-                    <div className="flex min-w-0 flex-1 items-center gap-3 px-4">
-                      <span className="shrink-0 text-sm font-semibold text-slate-500">
+                    <div className="flex min-w-0 flex-1 items-center gap-3 px-4 py-2.5 sm:py-0">
+                      <span className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-slate-100 px-3 text-[13px] font-semibold tracking-[0.02em] text-slate-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.82)]">
                         {selectedPhoneCountry.dialCode}
                       </span>
                       <input
@@ -898,7 +1061,7 @@ function App() {
                         autoComplete="tel-national"
                         value={contactForm.phone}
                         onChange={handleContactChange}
-                        className="min-w-0 flex-1 bg-transparent py-3 text-slate-800 outline-none placeholder:text-slate-400"
+                        className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] leading-6 text-slate-800 outline-none placeholder:text-slate-400 sm:py-3"
                         placeholder={selectedPhoneCountry.placeholder}
                       />
                     </div>
@@ -908,62 +1071,60 @@ function App() {
                   ) : null}
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-business-type">
+                  <label className={fieldLabelClass} htmlFor="home-business-type">
                     Type of business
                   </label>
-                  <select
-                    id="home-business-type"
-                    name="businessType"
-                    value={contactForm.businessType}
-                    onChange={handleContactChange}
-                    className={`${fieldBaseClass} ${
-                      contactErrors.businessType
-                        ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
-                        : "border-white/80 focus:border-slate-300"
-                    } text-slate-700`}
-                  >
-                    <option value="" disabled>
-                      Select type
-                    </option>
-                    <option>Traditional Restaurant</option>
-                    <option>Quick Service Restaurant</option>
-                    <option>Cafe / Coffee Shop</option>
-                    <option>Bakery / Pastry Shop</option>
-                    <option>Hotel Restaurant</option>
-                    <option>Other</option>
-                  </select>
+                  <div className="relative">
+                    <select
+                      id="home-business-type"
+                      name="businessType"
+                      value={contactForm.businessType}
+                      onChange={handleContactChange}
+                      className={`${fieldBaseClass} ${getFieldStateClass(contactErrors.businessType)} appearance-none pr-11 text-slate-700`}
+                    >
+                      <option value="" disabled>
+                        Select type
+                      </option>
+                      <option>Traditional Restaurant</option>
+                      <option>Quick Service Restaurant</option>
+                      <option>Cafe / Coffee Shop</option>
+                      <option>Bakery / Pastry Shop</option>
+                      <option>Hotel Restaurant</option>
+                      <option>Other</option>
+                    </select>
+                    <SelectChevron />
+                  </div>
                   {contactErrors.businessType ? (
                     <p className="mt-1 text-xs text-red-500">{contactErrors.businessType}</p>
                   ) : null}
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-role">
+                  <label className={fieldLabelClass} htmlFor="home-role">
                     Role
                   </label>
-                  <select
-                    id="home-role"
-                    name="role"
-                    value={contactForm.role}
-                    onChange={handleContactChange}
-                    className={`${fieldBaseClass} ${
-                      contactErrors.role
-                        ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
-                        : "border-white/80 focus:border-slate-300"
-                    } text-slate-700`}
-                  >
-                    <option value="" disabled>
-                      Select role
-                    </option>
-                    <option>Owner</option>
-                    <option>C-level</option>
-                    <option>Manager</option>
-                  </select>
+                  <div className="relative">
+                    <select
+                      id="home-role"
+                      name="role"
+                      value={contactForm.role}
+                      onChange={handleContactChange}
+                      className={`${fieldBaseClass} ${getFieldStateClass(contactErrors.role)} appearance-none pr-11 text-slate-700`}
+                    >
+                      <option value="" disabled>
+                        Select role
+                      </option>
+                      <option>Owner</option>
+                      <option>C-level</option>
+                      <option>Manager</option>
+                    </select>
+                    <SelectChevron />
+                  </div>
                   {contactErrors.role ? (
                     <p className="mt-1 text-xs text-red-500">{contactErrors.role}</p>
                   ) : null}
                 </div>
                 <div className="md:col-span-2">
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-location">
+                  <label className={fieldLabelClass} htmlFor="home-location">
                     Location
                   </label>
                   <input
@@ -971,13 +1132,10 @@ function App() {
                     name="location"
                     type="text"
                     list="france-cities"
+                    autoComplete="address-level2"
                     value={contactForm.location}
                     onChange={handleContactChange}
-                    className={`${fieldBaseClass} ${
-                      contactErrors.location
-                        ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
-                        : "border-white/80 focus:border-slate-300"
-                    }`}
+                    className={`${fieldBaseClass} ${getFieldStateClass(contactErrors.location)}`}
                     placeholder="Paris, France"
                   />
                   {contactErrors.location ? (
@@ -1027,37 +1185,50 @@ function App() {
                   </datalist>
                 </div>
                 <div className="md:col-span-2">
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.16em] text-slate-500" htmlFor="home-message">
+                  <label className={fieldLabelClass} htmlFor="home-message">
                     Message
                   </label>
                   <textarea
                     id="home-message"
                     name="message"
-                    rows={5}
+                    rows={6}
                     value={contactForm.message}
                     onChange={handleContactChange}
-                    className={`${fieldBaseClass} ${
-                      contactErrors.message
-                        ? "border-red-400 focus:border-red-400 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.14)]"
-                        : "border-white/80 focus:border-slate-300"
-                    }`}
+                    className={`${fieldBaseClass} min-h-[10.5rem] resize-y ${getFieldStateClass(contactErrors.message)}`}
                     placeholder="Tell us about your restaurant, your current setup, and your priorities."
                   />
                   {contactErrors.message ? (
                     <p className="mt-1 text-xs text-red-500">{contactErrors.message}</p>
                   ) : null}
                 </div>
-                <div className="md:col-span-2 pt-1">
-                  <button type="submit" className="giirafe-solid-button px-7 py-3 text-sm font-semibold">
+                <div className="md:col-span-2 pt-2">
+                  <button type="submit" className="giirafe-solid-button w-full justify-center px-7 py-3.5 text-sm font-semibold sm:w-auto">
                     Send message
                   </button>
                 </div>
               </form>
             </div>
           </div>
+
+          <div
+            ref={mobileBottomLoginRef}
+            className="reveal mt-10 flex flex-col items-center gap-4 md:hidden"
+            style={{ animationDelay: "90ms" }}
+          >
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-400">
+              Already using Giirafe?
+            </p>
+            <a
+              href={loginHref}
+              className="login-orb flex h-[13.75rem] w-[13.75rem] items-center justify-center rounded-full text-[2rem] font-medium tracking-[-0.05em]"
+            >
+              Start
+            </a>
+          </div>
         </section>
       </main>
 
+      <MobileFloatingLogin hidden={isMobileMenuOpen || isBottomLoginVisible} />
       <FloatingNav />
     </div>
   );
